@@ -15,7 +15,8 @@ NAMA_KELOMPOK = "TODO: isi nama kelompok kalian"
 def index():
     # TODO 1: kembalikan response yang menampilkan NAMA_KELOMPOK dan
     # waktu server saat ini (datetime.datetime.now()).
-    return f"TODO: tampilkan info kelompok - {NAMA_KELOMPOK}"
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    return f"Kelompok: {NAMA_KELOMPOK} | Waktu Server: {now}"
 
 
 @app.route("/health")
