@@ -13,16 +13,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # TODO 1: pastikan kalian sudah membuat secret bernama DUMMY_API_KEY
-      # di Settings -> Secrets and variables -> Actions repo GitHub kalian.
-
       - name: Pakai secret sebagai environment variable
         env:
-          DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}
+          API_RAHASIA_TELKOM_TAKUTNYAAA: ${{ secrets.API_RAHASIA_TELKOM_TAKUTNYAAA }}
         run: |
-          # TODO 2: tulis command yang MENGGUNAKAN $DUMMY_API_KEY (mis. simulasi
-          # memanggil API), tapi JANGAN PERNAH mencetak nilainya langsung
-          # (mis. jangan `echo $DUMMY_API_KEY`). Buktikan GitHub otomatis
-          # mask nilainya jika sampai tercetak.
-          echo "Panjang API key yang dipakai: ${#DUMMY_API_KEY} karakter"
-          echo "TODO: tambahkan langkah lain yang benar-benar memakai secret ini"
+          if [ -z "$API_RAHASIA_TELKOM_TAKUTNYAAA" ]; then
+            echo "Secret API_RAHASIA_TELKOM_TAKUTNYAAA belum diset di repo settings."
+            exit 1
+          fi
+
+          echo "Panjang API key yang dipakai: ${#API_RAHASIA_TELKOM_TAKUTNYAAA} karakter"
+
+          # Simulasi endpoint API lokal untuk membuktikan secret dipakai via header HTTP
+          # dan otomatis di-mask (***) oleh GitHub Actions di log.
+          python3 - <<'PY'
+          import http.server
+          import os
+          import threading
+          import urllib.request
+
+          class Handler(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  auth = self.headers.get("Authorization", "")
+                  print(f"Server menerima header: Authorization={auth}", flush=True)
+                  self.send_response(200)
+                  self.end_headers()
+                  self.wfile.write(b"OK")
+              def log_message(self, *args):
+                  pass
+
+          server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+          port = server.server_address[1]
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+
+          req = urllib.request.Request(
+              f"http://127.0.0.1:{port}/simulasi",
+              headers={"Authorization": f"Bearer {os.environ['API_RAHASIA_TELKOM_TAKUTNYAAA']}"},
+          )
+          with urllib.request.urlopen(req, timeout=5) as resp:
+              print("Status simulasi API:", resp.status, resp.read().decode())
+          server.shutdown()
+          PY
