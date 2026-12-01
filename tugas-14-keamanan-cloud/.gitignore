@@ -1,5 +1,5 @@
 # Jangan pernah commit file config berisi kredensial asli.
-#.env
+.env
 *.pem
 *.key
 venv/
