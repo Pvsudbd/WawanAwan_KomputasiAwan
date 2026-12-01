@@ -13,10 +13,8 @@
 **Temuan:** Pada `bad_app.py` baris 12 terdapat `import requests`, tetapi tidak ada file `requirements.txt` yang mencatat library tersebut beserta versinya. Aplikasi menganggap package `requests` sudah pasti terpasang di sistem, sehingga berisiko error (`ModuleNotFoundError`) atau mengalami perbedaan perilaku saat dijalankan di mesin/server lain.
 
 **Perbaikan:** Membuat file `app/requirements.txt` dengan versi library yang dikunci agar setiap lingkungan menginstal versi dan package yang sama:
-
-```text
 requests==2.32.3
-```
+
 
 ## Factor III — Config
 
