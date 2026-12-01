@@ -11,6 +11,12 @@
 set -euo pipefail
 
 LOG_FILE="/opt/provision/provision.log"
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+BACKUP_SCRIPT="/opt/provision/backup.sh"
+CRON_FILE="/etc/cron.d/auto-backup"
+
+mkdir -p "$(dirname "$LOG_FILE")" "$SOURCE_DIR" "$BACKUP_DIR"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
@@ -18,33 +24,41 @@ log() {
 
 log "Provisioning dimulai - simulasi VM baru menyala"
 
-# TODO 1: implementasikan skenario otomasi yang kalian pilih di sini.
-# Contoh skenario Backup:
-#   SOURCE_DIR="/data/penting"
-#   BACKUP_DIR="/data/backup"
-#   mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
-#   cp -r "$SOURCE_DIR"/* "$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)/" 2>/dev/null || true
-#   log "Backup selesai ke $BACKUP_DIR"
-#
-# Contoh skenario Log Rotation:
-#   LOG_DIR="/var/log/aplikasi"
-#   find "$LOG_DIR" -type f -mtime +7 -exec rm {} \;
-#   log "Log lebih dari 7 hari dibersihkan"
-#
-# Contoh skenario Health Check:
-#   while true; do
-#     if ! curl -sf http://localhost:8000/health > /dev/null; then
-#       log "PERINGATAN: service tidak merespons!"
-#     else
-#       log "Service sehat"
-#     fi
-#     sleep 30
-#   done
+if [ -z "$(ls -A "$SOURCE_DIR")" ]; then
+    echo "Data operasional perusahaan" > "$SOURCE_DIR/data-operasional.txt"
+    echo "Daftar aset server" > "$SOURCE_DIR/aset.csv"
+    log "Data contoh dibuat di $SOURCE_DIR"
+fi
 
-log "TODO: implementasikan skenario otomasi yang dipilih kelompok"
+cat <<'EOF' > "$BACKUP_SCRIPT"
+#!/bin/bash
+set -euo pipefail
 
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+LOG_FILE="/opt/provision/provision.log"
+TIMESTAMP="$(date '+%Y%m%d-%H%M%S')"
+ARCHIVE_FILE="$BACKUP_DIR/backup-$TIMESTAMP.tar.gz"
+
+mkdir -p "$BACKUP_DIR"
+tar -czf "$ARCHIVE_FILE" -C "$SOURCE_DIR" .
+echo "$(date '+%Y-%m-%d %H:%M:%S') - Backup berhasil dibuat: $ARCHIVE_FILE" | tee -a "$LOG_FILE"
+EOF
+
+chmod +x "$BACKUP_SCRIPT"
+
+"$BACKUP_SCRIPT"
+
+cat <<EOF > "$CRON_FILE"
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+* * * * * root $BACKUP_SCRIPT >/dev/null 2>&1
+EOF
+
+chmod 0644 "$CRON_FILE"
+service cron start
+
+log "Cron backup otomatis aktif (berjalan setiap 1 menit)"
 log "Provisioning selesai"
 
-# Jaga container tetap hidup agar bisa diamati (hapus baris ini jika skenario
-# kalian memang dimaksudkan untuk exit setelah selesai, mis. one-shot backup).
-tail -f /dev/null
+tail -n 0 -f "$LOG_FILE"
