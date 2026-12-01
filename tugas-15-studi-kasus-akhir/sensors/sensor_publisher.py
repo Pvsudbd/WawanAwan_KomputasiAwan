@@ -34,7 +34,13 @@ def baca_nilai_sensor(tipe: str) -> float:
     # - lampu_jalan: 0 (mati) atau 1 (nyala)
     # - kualitas_udara: nilai AQI acak 20-200
     # - okupansi_parkir: jumlah slot terisi acak 0-50
-    return random.uniform(0, 100)
+    if tipe == "lampu_jalan":
+        return float(random.choice([0, 1]))
+    if tipe == "kualitas_udara":
+        return round(random.uniform(20, 200), 2)
+    if tipe == "okupansi_parkir":
+        return float(random.randint(0, 50))
+    return round(random.uniform(0, 100), 2)
 
 
 def jalankan_sensor(sensor: dict):
@@ -48,7 +54,13 @@ def jalankan_sensor(sensor: dict):
                 "timestamp": time.time(),
             }
             # TODO 3: publish `pesan` (json-encoded) ke QUEUE_NAME.
-            print(f"[{sensor['id']}] TODO: kirim {pesan}")
+            channel.basic_publish(
+                exchange="",
+                routing_key=QUEUE_NAME,
+                body=json.dumps(pesan),
+                properties=pika.BasicProperties(delivery_mode=2),
+            )
+            print(f"[{sensor['id']}] Terkirim: {pesan}")
             time.sleep(random.uniform(2, 5))
     finally:
         connection.close()
