@@ -4,15 +4,15 @@
 
 ## Factor I — Codebase
 
-**Temuan:** Pada `bad_app.py`, pengaturan lingkungan (alamat database, API key, dan folder log milik `developer-a`) masih ditulis langsung di dalam kode. Jika aplikasi dijalankan di laptop anggota lain atau di server produksi, isi kodenya harus diubah-ubah atau dibuat salinan terpisah. Padahal prinsip *Codebase* mengharuskan satu codebase di Git yang sama bisa dipakai untuk semua lingkungan deploy (dev, staging, produksi).
+**Temuan:** Pada `bad_app.py`, pengaturan lingkungan (alamat database, API key, dan folder log milik `developer-a`) masih ditulis langsung di dalam kode. Jika aplikasi dijalankan di laptop anggota lain atau di server produksi, isi kodenya harus diubah ubah atau dibuat salinan terpisah. Padahal seharusnya satu codebase di Git yang sama bisa dipakai untuk semua lingkungan deploy (dev, staging, produksi).
 
-**Perbaikan:** Menjaga aplikasi dalam satu repositori Git utama untuk semua lingkungan deploy tanpa membuat salinan kode berbeda per server, serta memisahkan semua pengaturan lingkungan keluar dari kode ke environment variable pada `fixed_app.py`. File `bad_app.py` dibiarkan apa adanya sebagai bukti sebelum audit.
+**Perbaikan:** Menjaga aplikasi dalam satu repositori Git utama untuk semua lingkungan deploy tanpa membuat salinan kode berbeda per server, serta memisahkan semua pengaturan lingkungan keluar dari kode ke environment variable pada `fixed_app.py`. File `bad_app.py` dibiarkan apa adanya sebagai bukti sebelum audit/perbaikan.
 
 ## Factor II — Dependencies
 
 **Temuan:** Pada `bad_app.py` baris 12 terdapat `import requests`, tetapi tidak ada file `requirements.txt` yang mencatat library tersebut beserta versinya. Aplikasi menganggap package `requests` sudah pasti terpasang di sistem, sehingga berisiko error (`ModuleNotFoundError`) atau mengalami perbedaan perilaku saat dijalankan di mesin/server lain.
 
-**Perbaikan:** Membuat file `app/requirements.txt` dengan versi library yang dikunci agar setiap lingkungan menginstal versi yang sama:
+**Perbaikan:** Membuat file `app/requirements.txt` dengan versi library yang dikunci agar setiap lingkungan menginstal versi dan package yang sama:
 
 ```text
 requests==2.32.3
@@ -20,8 +20,8 @@ requests==2.32.3
 
 ## Factor III — Config
 
-**Temuan 1:** Terdapat kredensial dan endpoint yang ditulis langsung (*hardcoded*) di dalam `bad_app.py`:
-- `DATABASE_URL` (`"postgresql://admin:SuperSecret123@db.internal.foodgo.com:5432/orders"`) di baris 14, bahkan dicetak utuh melalui `print()` di baris 36.
+**Temuan 1:** Terdapat kredensial dan endpoint yang ditulis langsung di dalam `bad_app.py`:
+- `DATABASE_URL` (`"postgresql://admin:SuperSecret123@db.internal.foodgo.com:5432/orders"`) di baris 14, dicetak utuh melalui `print()` di baris 36.
 - `PAYMENT_API_KEY` (`"sk_live_4f9a8b2c1d3e4f5a6b7c8d9e0f1a2b3c"`) di baris 15.
 - URL payment gateway (`"https://api.paymentgateway.example.com/v1/notify"`) di baris 23.
 
