@@ -1,7 +1,7 @@
 # Jurnal Proses — Tugas 11
 
 ## Pemilihan skenario otomasi
-- Skenario dipilih & alasan: ...
+- Skenario dipilih & alasan: Backup otomatis
 
 ## Kendala saat build/run
 - ...
